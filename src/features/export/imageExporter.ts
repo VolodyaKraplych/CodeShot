@@ -1,14 +1,17 @@
-import { toPng, toBlob } from 'html-to-image';
-import { ExportOptions } from './types';
+import { toBlob, toPng, toSvg } from 'html-to-image';
+import type { ExportOptions } from './types.js';
 
-export function generateExportFilename(codeFilename: string): string {
+export function generateExportFilename(
+  codeFilename: string,
+  ext: 'png' | 'svg' = 'png'
+): string {
   if (!codeFilename || !codeFilename.trim()) {
-    return 'codeshot.png';
+    return `codeshot.${ext}`;
   }
 
   const nameWithoutExt = codeFilename.replace(/\.[^/.]+$/, '').trim();
   if (!nameWithoutExt) {
-    return 'codeshot.png';
+    return `codeshot.${ext}`;
   }
 
   const sanitized = nameWithoutExt
@@ -16,19 +19,17 @@ export function generateExportFilename(codeFilename: string): string {
     .replace(/\s+/g, '-')
     .replace(/[^a-z0-9._-]/g, '');
 
-  return `codeshot-${sanitized}.png`;
+  return sanitized ? `codeshot-${sanitized}.${ext}` : `codeshot.${ext}`;
 }
 
 export function formatScaleLabel(scale: 1 | 2 | 3): string {
   switch (scale) {
     case 1:
-      return '1x (Standard)';
+      return '1x';
     case 2:
-      return '2x (High Res)';
+      return '2x';
     case 3:
-      return '3x (Ultra)';
-    default:
-      return `${scale}x`;
+      return '3x';
   }
 }
 
@@ -37,7 +38,7 @@ export async function waitForFonts(): Promise<void> {
     try {
       await document.fonts.ready;
     } catch {
-      // Ignore
+      // Ignore font readiness errors in unsupported environments.
     }
   }
 }
@@ -51,21 +52,22 @@ export async function exportToPng(
   const dataUrl = await toPng(element, {
     pixelRatio: options.scale,
     cacheBust: true,
-    filter: (node: Node) => {
-      if (node instanceof HTMLElement && node.classList.contains('preview-loading-overlay')) {
-        return false;
-      }
-      return true;
-    },
   });
 
-  const downloadFilename = generateExportFilename(options.filename);
-  const link = document.createElement('a');
-  link.download = downloadFilename;
-  link.href = dataUrl;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  triggerDownload(dataUrl, generateExportFilename(options.filename, 'png'));
+}
+
+export async function exportToSvg(
+  element: HTMLElement,
+  options: ExportOptions
+): Promise<void> {
+  await waitForFonts();
+
+  const dataUrl = await toSvg(element, {
+    cacheBust: true,
+  });
+
+  triggerDownload(dataUrl, generateExportFilename(options.filename, 'svg'));
 }
 
 export async function copyToClipboard(
@@ -85,12 +87,6 @@ export async function copyToClipboard(
   const blob = await toBlob(element, {
     pixelRatio: options.scale,
     cacheBust: true,
-    filter: (node: Node) => {
-      if (node instanceof HTMLElement && node.classList.contains('preview-loading-overlay')) {
-        return false;
-      }
-      return true;
-    },
   });
 
   if (!blob) {
@@ -98,11 +94,18 @@ export async function copyToClipboard(
   }
 
   try {
-    const item = new ClipboardItem({ 'image/png': blob });
-    await navigator.clipboard.write([item]);
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     return 'copied';
-  } catch (err) {
-    console.warn('Clipboard write failed:', err);
+  } catch {
     return 'unsupported';
   }
+}
+
+function triggerDownload(href: string, filename: string): void {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = href;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }

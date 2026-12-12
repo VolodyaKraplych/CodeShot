@@ -1,4 +1,6 @@
-import type { Locale } from '../lib/i18n/translations';
+export type Locale = 'en' | 'ua';
+export type UiTheme = 'light' | 'dark';
+export type ThemePreference = 'system' | 'light' | 'dark';
 
 export type SupportedLanguage =
   | 'javascript'
@@ -13,10 +15,8 @@ export type SupportedLanguage =
   | 'yaml';
 
 export type WindowControlsStyle = 'mac' | 'windows' | 'minimal' | 'none';
-
-export type ShadowPreset = 'none' | 'subtle' | 'medium' | 'deep' | 'glow';
-
-export type BackgroundType = 'preset' | 'custom-solid' | 'custom-gradient' | 'transparent';
+export type ShadowPreset = 'none' | 'subtle' | 'medium' | 'deep';
+export type BackgroundMode = 'transparent' | 'white' | 'preset' | 'solid' | 'gradient';
 
 export interface BackgroundPreset {
   id: string;
@@ -26,20 +26,13 @@ export interface BackgroundPreset {
   dark: boolean;
 }
 
-export interface SnippetHistoryItem {
-  id: string;
-  timestamp: number;
-  language: SupportedLanguage;
-  code: string;
-  summary: string;
-}
-
 export interface CodeShotSettings {
+  themePreference: ThemePreference;
+  locale: Locale;
   language: SupportedLanguage;
-  theme: string;
-  background: string;
-  bgType: BackgroundType;
-  transparentBg: boolean;
+  syntaxTheme: string;
+  bgMode: BackgroundMode;
+  bgPresetId: string;
   customBgColor: string;
   customGradientStart: string;
   customGradientEnd: string;
@@ -50,15 +43,11 @@ export interface CodeShotSettings {
   lineHeight: number;
   fontFamily: string;
   showLineNumbers: boolean;
-  showWindowControls: boolean;
   windowControlsStyle: WindowControlsStyle;
   showFilename: boolean;
   filename: string;
   shadowPreset: ShadowPreset;
   exportScale: 1 | 2 | 3;
-  autoWidth: boolean;
-  locale: Locale;
-  debugMode: boolean;
 }
 
 export interface LanguageDefinition {

@@ -1,18 +1,13 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import path from 'path';
+import { defineConfig } from 'vitest/config';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
-    },
+  plugins: [svelte()],
+  server: {
+    port: 3000,
   },
-  build: {
-    target: 'es2022',
-    outDir: 'dist',
-    sourcemap: false,
-    chunkSizeWarningLimit: 2000,
+  test: {
+    environment: 'jsdom',
+    globals: true,
   },
 });
