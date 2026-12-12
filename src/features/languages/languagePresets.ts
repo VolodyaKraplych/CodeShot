@@ -1,4 +1,4 @@
-import { LanguageDefinition, SupportedLanguage } from '../../types';
+import type { LanguageDefinition, SupportedLanguage } from '../../types/index.js';
 
 export const SUPPORTED_LANGUAGES: LanguageDefinition[] = [
   { id: 'typescript', name: 'TypeScript', extension: 'ts', defaultFilename: 'counter.ts' },
@@ -54,7 +54,7 @@ function debounce(fn, wait = 250) {
 }`,
 
   python: `from dataclasses import dataclass
-from typing import Optional, List
+from typing import List
 
 @dataclass
 class CodeFrame:
@@ -142,25 +142,24 @@ int main() {
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
   overflow: hidden;
   transition: transform 0.2s ease;
 }`,
 
   json: `{
   "name": "codeshot",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "dependencies": {
-    "react": "^19.0.0",
-    "shiki": "^4.0.0",
-    "html-to-image": "^1.11.0"
+    "svelte": "^5.25.0",
+    "shiki": "^4.5.0",
+    "html-to-image": "^1.11.13"
   },
   "settings": {
-    "padding": 48,
+    "padding": 36,
     "scale": 2,
-    "theme": "one-dark-pro"
+    "theme": "catppuccin-mocha"
   }
 }`,
 
@@ -171,7 +170,7 @@ DIST_DIR="dist"
 OUTPUT_TAR="codeshot-release.tar.gz"
 
 echo "Building static release..."
-pnpm run build
+bun run build
 
 echo "Compressing build bundle..."
 tar -czf "\${OUTPUT_TAR}" -C "\${DIST_DIR}" .
@@ -181,18 +180,18 @@ echo "Deployment bundle ready: \${OUTPUT_TAR}"`,
 
 services:
   app:
-    image: node:22-alpine
+    image: oven/bun:1.4.5-alpine
     container_name: codeshot-web
     restart: unless-stopped
     ports:
-      - "4173:4173"
+      - "3000:3000"
     environment:
       NODE_ENV: production
-      PORT: 4173
+      PORT: 3000
     volumes:
       - ./dist:/usr/share/nginx/html:ro
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:4173"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000"]
       interval: 30s
       timeout: 10s
       retries: 3`,
